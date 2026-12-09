@@ -135,6 +135,11 @@
       finished = false;
       paint(0);
       live();
+      invite();
+    }
+    // Дараагийн дарах үсгийг урьдчилан хэлж, товч дарахыг «урина».
+    function invite() {
+      if (o.speak && !sess.done) KS.voice.letter(sess.expected);
     }
     function paint(from) {
       KS.text.paintText(spans, sess, from - 1, sess.pos + 2);
@@ -188,11 +193,13 @@
         if (ev.type !== 'char') return;
       }
       if (ev.type === 'back') {
-        if (sess.back()) paint(sess.pos);
+        if (sess.back()) {
+          paint(sess.pos);
+          invite();
+        }
         return;
       }
       if (ev.type !== 'char') return;
-      if (o.speak) KS.voice.letter(ev.ch);
       const exp = sess.expected;
       if (set.input === 'os' && /[a-z]/i.test(ev.ch) && /[а-яёөү]/i.test(exp || '')) {
         if (!latinWarned) {
@@ -219,6 +226,7 @@
       }
       paint(Math.min(prev, sess.pos));
       if (sess.done) done();
+      else invite();
     }
     function onVis() {
       if (document.hidden && sess && sess.start && !sess.done && !sess.paused) {
@@ -268,7 +276,7 @@
   const SPEAKER = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function voiceStatus() {
     return KS.voice.available()
-      ? 'Үсгийн хичээлүүдэд (1–20) дарсан товчны үсгийг хэлнэ. Хоолой: ' + esc(KS.voice.name)
+      ? 'Үсгийн хичээлүүдэд (1–20) дараагийн дарах үсгийг урьдчилан хэлнэ. Хоолой: ' + esc(KS.voice.name)
       : 'Энэ хөтөчид монгол хоолой олдсонгүй. Windows дээр Microsoft Edge хөтчөөр нээж үзнэ үү.';
   }
 

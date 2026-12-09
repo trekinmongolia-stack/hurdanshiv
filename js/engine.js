@@ -276,7 +276,7 @@
         ss.speak(u);
       } catch (e) {}
     },
-    // Дарсан товчны үсгийн нэрийг тэр даруй, хурдан хэлнэ.
+    // Үсгийн нэрийг тэр даруй, хурдан хэлнэ.
     letter(ch) {
       const name = ch && KS.content.LETTER_NAMES[ch.toLowerCase()];
       if (name) this.say(name, this.RATE);

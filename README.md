@@ -15,4 +15,4 @@ A static web app with no build step. Open `index.html` through any web server (f
 
 To change lesson goals or add texts, edit `LESSONS`, `PROVERBS`, `MONGOLIA` and the other arrays in `js/content.js`.
 
-In lessons 1–20 each key's letter is read aloud the moment it is pressed, using the browser's own speech (Web Speech API), only where the device has a Mongolian voice. The speaking rate is `KS.voice.RATE` in `js/engine.js`. It can be switched off in Settings.
+In lessons 1–20 the next letter to type is read aloud before it is typed: at the start of a drill and straight after each key press, using the browser's own speech (Web Speech API), only where the device has a Mongolian voice. The speaking rate is `KS.voice.RATE` in `js/engine.js`. It can be switched off in Settings.
