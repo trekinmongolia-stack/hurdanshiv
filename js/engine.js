@@ -281,7 +281,7 @@
       const name = ch && KS.content.LETTER_NAMES[ch.toLowerCase()];
       if (name) this.say(name, this.RATE);
     },
-    RATE: 1.4,
+    RATE: 2,
     stop() {
       try {
         if (ss) ss.cancel();
