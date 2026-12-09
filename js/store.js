@@ -2,7 +2,7 @@
 (function () {
   const KS = (window.KS = window.KS || {});
   const KEY = 'khurdanshiv.v1';
-  const DEF = { input: 'phys', nums: 'win', errMode: 'strict', kb: true, hands: true, latin: true, sound: true, unlockAll: false, unit: 'wpm' };
+  const DEF = { input: 'phys', nums: 'win', errMode: 'strict', kb: true, hands: true, latin: true, sound: true, voice: true, unlockAll: false, unit: 'wpm' };
   const MAX_HIST = 400;
 
   // --- энгийн үйл явдал ---

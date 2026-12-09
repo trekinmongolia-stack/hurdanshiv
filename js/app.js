@@ -76,6 +76,7 @@
       current = null;
     }
     KS.input.detach();
+    KS.voice.stop();
     let h = (location.hash || '').slice(1) || 'home';
     const p = P.active();
     if (!p && !['guide', 'settings', 'profiles'].includes(h)) h = 'profiles';
@@ -134,6 +135,7 @@
       finished = false;
       paint(0);
       live();
+      if (o.speak) KS.voice.letter(sess.expected);
     }
     function paint(from) {
       KS.text.paintText(spans, sess, from - 1, sess.pos + 2);
@@ -165,6 +167,7 @@
       clearInterval(timer);
       live();
       KS.input.detach(handler);
+      if (o.speak) KS.voice.stop();
       if (kbv) kbv.show(null);
       o.onDone && o.onDone(sess, sess.stats());
     }
@@ -186,7 +189,10 @@
         if (ev.type !== 'char') return;
       }
       if (ev.type === 'back') {
-        if (sess.back()) paint(sess.pos);
+        if (sess.back()) {
+          paint(sess.pos);
+          if (o.speak) KS.voice.letter(sess.expected);
+        }
         return;
       }
       if (ev.type !== 'char') return;
@@ -216,6 +222,7 @@
       }
       paint(Math.min(prev, sess.pos));
       if (sess.done) done();
+      else if (o.speak) KS.voice.letter(sess.expected);
     }
     function onVis() {
       if (document.hidden && sess && sess.start && !sess.done && !sess.paused) {
@@ -255,11 +262,19 @@
       destroy() {
         clearInterval(timer);
         KS.input.detach(handler);
+        if (o.speak) KS.voice.stop();
         document.removeEventListener('visibilitychange', onVis);
       }
     };
   }
   KS.Typer = Typer;
+
+  const SPEAKER = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function voiceStatus() {
+    return KS.voice.available()
+      ? 'Үсгийн хичээлүүдэд (1–20) шивэх үсгийг хэлнэ. Хоолой: ' + esc(KS.voice.name)
+      : 'Энэ хөтөчид монгол хоолой олдсонгүй. Windows дээр Microsoft Edge хөтчөөр нээж үзнэ үү.';
+  }
 
   // ---------- дасгалжуулагчийн зөвлөгөө ----------
   function coach(sess, goal) {
@@ -524,16 +539,21 @@
         text: s.text,
         title: s.type === 'test' ? 'Шалгалт' : s.title,
         sub: s.type === 'test' ? 'Зорилго: ' + spd(goal.w) + ' ' + unit() + ', ' + goal.a + '% нарийвчлал' : s.sub,
+        speak: L.st <= 3,
         onDone: (sess, st) => (s.type === 'test' ? testDone(sess, st) : drillDone(sess, st))
       });
     }
     function intro() {
       const set = S();
       let caps = '';
+      const talk = L.st <= 3 && KS.voice.on();
       if (L.keys) {
         caps = L.keys.split('').map(c => {
           const d = KS.layout.describe(set.nums, c);
-          return '<div class="bigkey" data-f="' + (d.finger || '') + '"><b>' + esc(c) + '</b><span>' + esc(d.how) + '</span></div>';
+          const cap = talk && C.LETTER_NAMES[c]
+            ? '<button class="say" data-say="' + esc(c) + '" aria-label="«' + esc(c) + '» үсгийг сонсох" title="Сонсох"><b>' + esc(c) + '</b><i>' + SPEAKER + '</i></button>'
+            : '<b>' + esc(c) + '</b>';
+          return '<div class="bigkey" data-f="' + (d.finger || '') + '">' + cap + '<span>' + esc(d.how) + '</span></div>';
         }).join('');
       } else if (L.kind === 'caps') {
         caps = '<div class="bigkey" data-f="L5"><b class="sm">Shift</b><span>зүүн гарын чигчий хуруу — баруун гарын үсэгт</span></div><div class="bigkey" data-f="R5"><b class="sm">Shift</b><span>баруун гарын чигчий хуруу — зүүн гарын үсэгт</span></div>';
@@ -564,6 +584,15 @@
           const fs = new Set(L.keys.split('').map(c => (KS.layout.keyFor(set.nums, c) || {}).code).map(c => KS.layout.FINGER[c]));
           $$('.fg', kbh).forEach(f => fs.has(f.dataset.f) && f.classList.add('on'));
         }
+      }
+      $$('[data-say]', host).forEach(b => b.addEventListener('click', e => {
+        // Хулганаар дарсан бол Enter дахин «Эхлэх» болж ажиллах ёстой.
+        if (e.detail) b.blur();
+        KS.voice.letter(b.dataset.say, true);
+      }));
+      if (talk && L.keys) {
+        const names = L.keys.split('').map(c => C.LETTER_NAMES[c]).filter(Boolean);
+        if (names.length) KS.voice.say((names.length > 1 ? 'Шинэ үсгүүд: ' : 'Шинэ үсэг: ') + names.join(', '));
       }
       $('[data-go]', host).addEventListener('click', () => show(1));
       const h = ev => ev.type === 'enter' && show(1);
@@ -1010,7 +1039,8 @@
       '<fieldset><legend>Алдаа гарвал</legend>' + radio('errMode', [['strict', 'Зөв товч дартал хүлээх'], ['free', 'Үргэлжлүүлж, Backspace-ээр засах']]) + '</fieldset>' +
       '<fieldset><legend>Хурдны нэгж</legend>' + radio('unit', [['wpm', 'үг/мин'], ['cpm', 'тэмдэгт/мин']]) + '<p class="help">1 үг = 5 тэмдэгт гэж тооцно.</p></fieldset>' +
       '</div>' +
-      '<div class="card set"><h2>Дэлгэц ба дуу</h2>' + tog('kb', 'Гарын зураг харуулах') + tog('hands', 'Гарын хуруу харуулах') + tog('latin', 'Латин үсгийг товч дээр харуулах', 'Англи гартай компьютер дээр товчоо олоход тусална') + tog('sound', 'Дуу') + tog('unlockAll', 'Бүх хичээлийг нээх', 'Багш эсвэл туршлагатай хэрэглэгчид') + '</div>' +
+      '<div class="card set"><h2>Дэлгэц ба дуу</h2>' + tog('kb', 'Гарын зураг харуулах') + tog('hands', 'Гарын хуруу харуулах') + tog('latin', 'Латин үсгийг товч дээр харуулах', 'Англи гартай компьютер дээр товчоо олоход тусална') + tog('sound', 'Дуу') + tog('voice', 'Үсгийг чангаар дуудах', '<span id="voicestat">' + voiceStatus() + '</span>') +
+        '<div class="row voicerow"' + (KS.voice.available() ? '' : ' hidden') + '><button class="btn ghost small" data-voicetest>Жишээ сонсох</button></div>' + tog('unlockAll', 'Бүх хичээлийг нээх', 'Багш эсвэл туршлагатай хэрэглэгчид') + '</div>' +
       (p ? '<div class="card set"><h2>Хэрэглэгч: ' + esc(p.name) + '</h2><form class="pform" autocomplete="off"><label for="pname">Нэр</label><input id="pname" name="n" maxlength="40" value="' + esc(p.name) + '">' +
         '<fieldset><legend>Зорилтот хурд</legend><div class="seg">' + [[20, 'Эхлэгч · 20'], [30, 'Дунд · 30'], [40, 'Ахисан · 40'], [50, 'Мэргэжлийн · 50']].map(([v, t]) => '<label><input type="radio" name="t" value="' + v + '"' + (p.target === v ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div><p class="help">Хичээл бүрийн хурдны зорилго үүнээс хамаарна.</p></fieldset>' +
         '<button class="btn primary">Хадгалах</button></form></div>' : '') +
@@ -1024,6 +1054,10 @@
       i.addEventListener('change', () => KS.setSetting(i.name, i.value));
     });
     $$('.tog input', main).forEach(i => i.addEventListener('change', () => KS.setSetting(i.name, i.checked)));
+    $('[data-voicetest]', main).addEventListener('click', () => {
+      if (!S().voice) return KS.toast('«Үсгийг чангаар дуудах»-г асаана уу.');
+      KS.voice.say('а, бэ, вэ, гэ');
+    });
     const pf = $('.pform', main);
     if (pf) pf.addEventListener('submit', e => {
       e.preventDefault();
@@ -1182,11 +1216,19 @@
   KS.on('settings', k => {
     if (['kb', 'hands', 'latin', 'nums', 'unit', 'unlockAll'].includes(k) && !/^#(lesson-|test|practice|race|rain)/.test(location.hash) && location.hash !== '#settings') route();
   });
+  KS.on('settings', k => k === 'voice' && !S().voice && KS.voice.stop());
+  KS.on('voice', () => {
+    const st = document.getElementById('voicestat');
+    if (st) st.innerHTML = voiceStatus();
+    const row = $('.voicerow', main);
+    if (row) row.hidden = !KS.voice.available();
+  });
   KS.on('state', () => {
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value) return;
     if (!/^#(lesson-|test|practice|race|rain|settings)/.test(location.hash)) route();
   });
+  KS.voice.init();
   route();
   KS.cloud.init();
 })();

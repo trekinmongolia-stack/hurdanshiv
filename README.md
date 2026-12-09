@@ -7,10 +7,12 @@ A static web app with no build step. Open `index.html` through any web server (f
 | File | What's in it |
 |---|---|
 | `js/layout.js` | Mongolian Cyrillic key map, the two number-row variants, finger assignments |
-| `js/content.js` | Word list, sentences, proverbs, poem, the 32 lesson definitions and the drill generators |
-| `js/engine.js` | Typing session engine, keyboard input, on-screen keyboard and hands, sounds |
+| `js/content.js` | Word list, sentences, proverbs, poem, the 32 lesson definitions, the drill generators and `LETTER_NAMES` (what is said aloud for each letter) |
+| `js/engine.js` | Typing session engine, keyboard input, on-screen keyboard and hands, sounds, letters read aloud |
 | `js/store.js` | Profiles, progress, settings. Saved in the browser's localStorage, and also to the claude.ai database when it runs as an artifact |
 | `js/games.js` | The «Хурдан морь» horse race and the «Үг бороо» falling-words game |
 | `js/app.js` | Screens: home, lessons, practice, speed test, progress, guide, settings, certificate |
 
 To change lesson goals or add texts, edit `LESSONS`, `PROVERBS`, `MONGOLIA` and the other arrays in `js/content.js`.
+
+Letters are read aloud in lessons 1–20 with the browser's own speech (Web Speech API), only where the device has a Mongolian voice. It can be switched off in Settings.

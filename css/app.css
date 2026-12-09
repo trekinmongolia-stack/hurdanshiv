@@ -296,6 +296,13 @@ a.lcard:hover { border-color: var(--blue); }
 .bigkey b { flex: none; width: 64px; height: 64px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--fz) 40%, var(--keybg)); box-shadow: 0 3px 0 var(--keysh); font: 700 34px/1 'JetBrains Mono', monospace; }
 .bigkey b.sm { font: 600 15px/1 Rubik, sans-serif; }
 .bigkey span { font-size: 15px; }
+.bigkey .say { flex: none; position: relative; padding: 0; border: 0; background: none; color: inherit; border-radius: 12px; cursor: pointer; }
+.bigkey .say i { position: absolute; right: -7px; bottom: -7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--blue); box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+.bigkey .say i svg { width: 16px; height: 16px; }
+.bigkey .say:hover b { background: color-mix(in srgb, var(--fz) 60%, var(--keybg)); }
+.bigkey .say:active b { transform: translateY(2px); box-shadow: 0 1px 0 var(--keysh); }
+.bigkey .say:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.voicerow[hidden] { display: none; }
 .bigkey[data-f=L5], .bigkey[data-f=R5] { --fz: var(--f5); }
 .bigkey[data-f=L4], .bigkey[data-f=R4] { --fz: var(--f4); }
 .bigkey[data-f=L3], .bigkey[data-f=R3] { --fz: var(--f3); }

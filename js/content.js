@@ -420,5 +420,13 @@
     return out.join(' ');
   }
 
-  KS.content = { WORDS: WORD_SET, PLACES, NAMES, SENTENCES, QUESTIONS, PROVERBS, MONGOLIA, POEM, NUM_SENT, STAGES, LESSONS, ALL_LETTERS, lettersUpTo, wordsFor, fillWords, syllables, build, weakDrill, textSource, shuffle, rnd };
+  // Үсгийн нэр — чангаар дуудахад хэрэглэнэ. Засах бол энд засна.
+  const LETTER_NAMES = {
+    а: 'а', б: 'бэ', в: 'вэ', г: 'гэ', д: 'дэ', е: 'е', ё: 'ё', ж: 'жэ', з: 'зэ', и: 'и', й: 'хагас и',
+    к: 'ка', л: 'эл', м: 'эм', н: 'эн', о: 'о', ө: 'ө', п: 'пэ', р: 'эр', с: 'эс', т: 'тэ', у: 'у',
+    ү: 'ү', ф: 'фэ', х: 'хэ', ц: 'цэ', ч: 'чэ', ш: 'шэ', щ: 'щэ', ъ: 'хатуугийн тэмдэг', ы: 'ы',
+    ь: 'зөөлний тэмдэг', э: 'э', ю: 'ю', я: 'я'
+  };
+
+  KS.content = { LETTER_NAMES, WORDS: WORD_SET, PLACES, NAMES, SENTENCES, QUESTIONS, PROVERBS, MONGOLIA, POEM, NUM_SENT, STAGES, LESSONS, ALL_LETTERS, lettersUpTo, wordsFor, fillWords, syllables, build, weakDrill, textSource, shuffle, rnd };
 })();

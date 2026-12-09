@@ -232,6 +232,66 @@
     }
   };
 
+  // ---------------- Үсэг чангаар дуудах ----------------
+  // Хөтөчийн яриа (speechSynthesis) ашиглана. Монгол хоолой байгаа үед л ажиллана.
+  const ss = window.speechSynthesis;
+  let mnVoice = null, cueTimer = 0;
+  function findVoice() {
+    if (!ss) return null;
+    const mn = ss.getVoices().filter(v => /^mn([-_]|$)/i.test(v.lang || ''));
+    mnVoice = mn.find(v => v.localService) || mn[0] || null;
+    return mnVoice;
+  }
+  KS.voice = {
+    init() {
+      if (!ss) return;
+      findVoice();
+      const again = () => {
+        const had = mnVoice && mnVoice.name;
+        findVoice();
+        if ((mnVoice && mnVoice.name) !== had) KS.emit('voice');
+      };
+      if (ss.addEventListener) ss.addEventListener('voiceschanged', again);
+      // Зарим хөтөч хоолойгоо хожуу ачаална.
+      setTimeout(again, 1500);
+    },
+    get name() {
+      return mnVoice ? mnVoice.name : '';
+    },
+    available() {
+      return !!(mnVoice || findVoice());
+    },
+    on() {
+      return !!KS.settings().voice && this.available();
+    },
+    say(text) {
+      clearTimeout(cueTimer);
+      if (!text || !this.on()) return;
+      try {
+        ss.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = mnVoice;
+        u.lang = mnVoice.lang || 'mn-MN';
+        u.rate = 0.9;
+        ss.speak(u);
+      } catch (e) {}
+    },
+    // Нэг үсгийн нэрийг хэлнэ. Хурдан шивэх үед дуу давхцахгүйн тулд бага зэрэг хүлээнэ.
+    letter(ch, now) {
+      clearTimeout(cueTimer);
+      const name = ch && KS.content.LETTER_NAMES[ch.toLowerCase()];
+      if (!name || !this.on()) return;
+      if (now) this.say(name);
+      else cueTimer = setTimeout(() => this.say(name), 160);
+    },
+    stop() {
+      clearTimeout(cueTimer);
+      try {
+        if (ss) ss.cancel();
+      } catch (e) {}
+    }
+  };
+
   // ---------------- Текст ----------------
   function renderText(box, text) {
     const parts = [];
