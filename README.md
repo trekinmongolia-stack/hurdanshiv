@@ -1,5 +1,7 @@
 # ХурданШив — Mongolian Cyrillic touch-typing course
 
+Live site: https://trekinmongolia-stack.github.io/hurdanshiv/
+
 A static web app with no build step. Open `index.html` through any web server (for example `python3 -m http.server`) or upload the folder to any static host.
 
 | File | What's in it |
