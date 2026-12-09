@@ -235,7 +235,7 @@
   // ---------------- Үсэг чангаар дуудах ----------------
   // Хөтөчийн яриа (speechSynthesis) ашиглана. Монгол хоолой байгаа үед л ажиллана.
   const ss = window.speechSynthesis;
-  let mnVoice = null, cueTimer = 0;
+  let mnVoice = null;
   function findVoice() {
     if (!ss) return null;
     const mn = ss.getVoices().filter(v => /^mn([-_]|$)/i.test(v.lang || ''));
@@ -264,28 +264,25 @@
     on() {
       return !!KS.settings().voice && this.available();
     },
-    say(text) {
-      clearTimeout(cueTimer);
+    // Өмнөх дууг тасалж, шууд хэлнэ.
+    say(text, rate) {
       if (!text || !this.on()) return;
       try {
         ss.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.voice = mnVoice;
         u.lang = mnVoice.lang || 'mn-MN';
-        u.rate = 0.9;
+        u.rate = rate || 1;
         ss.speak(u);
       } catch (e) {}
     },
-    // Нэг үсгийн нэрийг хэлнэ. Хурдан шивэх үед дуу давхцахгүйн тулд бага зэрэг хүлээнэ.
-    letter(ch, now) {
-      clearTimeout(cueTimer);
+    // Дарсан товчны үсгийн нэрийг тэр даруй, хурдан хэлнэ.
+    letter(ch) {
       const name = ch && KS.content.LETTER_NAMES[ch.toLowerCase()];
-      if (!name || !this.on()) return;
-      if (now) this.say(name);
-      else cueTimer = setTimeout(() => this.say(name), 160);
+      if (name) this.say(name, this.RATE);
     },
+    RATE: 1.4,
     stop() {
-      clearTimeout(cueTimer);
       try {
         if (ss) ss.cancel();
       } catch (e) {}

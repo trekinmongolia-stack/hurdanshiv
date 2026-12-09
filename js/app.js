@@ -135,7 +135,6 @@
       finished = false;
       paint(0);
       live();
-      if (o.speak) KS.voice.letter(sess.expected);
     }
     function paint(from) {
       KS.text.paintText(spans, sess, from - 1, sess.pos + 2);
@@ -189,13 +188,11 @@
         if (ev.type !== 'char') return;
       }
       if (ev.type === 'back') {
-        if (sess.back()) {
-          paint(sess.pos);
-          if (o.speak) KS.voice.letter(sess.expected);
-        }
+        if (sess.back()) paint(sess.pos);
         return;
       }
       if (ev.type !== 'char') return;
+      if (o.speak) KS.voice.letter(ev.ch);
       const exp = sess.expected;
       if (set.input === 'os' && /[a-z]/i.test(ev.ch) && /[а-яёөү]/i.test(exp || '')) {
         if (!latinWarned) {
@@ -222,7 +219,6 @@
       }
       paint(Math.min(prev, sess.pos));
       if (sess.done) done();
-      else if (o.speak) KS.voice.letter(sess.expected);
     }
     function onVis() {
       if (document.hidden && sess && sess.start && !sess.done && !sess.paused) {
@@ -272,7 +268,7 @@
   const SPEAKER = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function voiceStatus() {
     return KS.voice.available()
-      ? 'Үсгийн хичээлүүдэд (1–20) шивэх үсгийг хэлнэ. Хоолой: ' + esc(KS.voice.name)
+      ? 'Үсгийн хичээлүүдэд (1–20) дарсан товчны үсгийг хэлнэ. Хоолой: ' + esc(KS.voice.name)
       : 'Энэ хөтөчид монгол хоолой олдсонгүй. Windows дээр Microsoft Edge хөтчөөр нээж үзнэ үү.';
   }
 
@@ -588,14 +584,13 @@
       $$('[data-say]', host).forEach(b => b.addEventListener('click', e => {
         // Хулганаар дарсан бол Enter дахин «Эхлэх» болж ажиллах ёстой.
         if (e.detail) b.blur();
-        KS.voice.letter(b.dataset.say, true);
+        KS.voice.letter(b.dataset.say);
       }));
-      if (talk && L.keys) {
-        const names = L.keys.split('').map(c => C.LETTER_NAMES[c]).filter(Boolean);
-        if (names.length) KS.voice.say((names.length > 1 ? 'Шинэ үсгүүд: ' : 'Шинэ үсэг: ') + names.join(', '));
-      }
       $('[data-go]', host).addEventListener('click', () => show(1));
-      const h = ev => ev.type === 'enter' && show(1);
+      const h = ev => {
+        if (ev.type === 'char' && L.st <= 3) KS.voice.letter(ev.ch);
+        else if (ev.type === 'enter') show(1);
+      };
       KS.input.attach(h);
       unbind = () => KS.input.detach(h);
     }
@@ -1056,7 +1051,7 @@
     $$('.tog input', main).forEach(i => i.addEventListener('change', () => KS.setSetting(i.name, i.checked)));
     $('[data-voicetest]', main).addEventListener('click', () => {
       if (!S().voice) return KS.toast('«Үсгийг чангаар дуудах»-г асаана уу.');
-      KS.voice.say('а, бэ, вэ, гэ');
+      KS.voice.say('а, бэ, вэ, гэ', KS.voice.RATE);
     });
     const pf = $('.pform', main);
     if (pf) pf.addEventListener('submit', e => {
