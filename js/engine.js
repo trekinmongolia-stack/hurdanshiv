@@ -273,7 +273,9 @@
     const s = spans[Math.min(pos, spans.length - 1)];
     if (!s) return;
     const lh = parseFloat(getComputedStyle(box).lineHeight) || 40;
-    const target = s.offsetTop - lh * 0.15 - (box.clientHeight > lh * 2.5 ? lh : 0);
+    // Мөрийн байрлалыг текстийн хайрцагнаас хэмжинэ (offsetTop нь гадна талын .typer-ээс хэмжигддэг).
+    const top = s.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop + box.scrollTop;
+    const target = top - lh * 0.15 - (box.clientHeight > lh * 2.5 ? lh : 0);
     if (Math.abs(box.scrollTop - target) > 2) box.scrollTop = Math.max(0, target);
   }
 
